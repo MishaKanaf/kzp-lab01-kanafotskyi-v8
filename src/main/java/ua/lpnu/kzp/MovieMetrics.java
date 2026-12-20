@@ -22,13 +22,13 @@ public final class MovieMetrics {
             return new Summary(0, 0.0, 0, 0);
         }
         double totalRating = 0.0;
-        int maxMinutes = movies.get(0).minutes();
-        int oldestYear = movies.get(0).year();
+        int maxMinutes = movies.get(0).getMinutes();
+        int oldestYear = movies.get(0).getYear();
 
         for (Movie movie : movies) {
-            totalRating += movie.rating();
-            maxMinutes = Math.max(maxMinutes, movie.minutes());
-            oldestYear = Math.min(oldestYear, movie.year());
+            totalRating += movie.getRating();
+            maxMinutes = Math.max(maxMinutes, movie.getMinutes());
+            oldestYear = Math.min(oldestYear, movie.getYear());
         }
         double averageRating = totalRating / movies.size();
         return new Summary(movies.size(), averageRating, maxMinutes, oldestYear);
