@@ -1,25 +1,24 @@
-# REPORT - Лабораторна робота №2 (Варіант 8: Каталог фільмів)
+# Звіт до лабораторної роботи №3
 
-## 1. Тема, номер і варіант
-- Дисципліна: Кросплатформні засоби програмування
-- Лабораторна робота №2: Класи, record і інкапсуляція в Java-проєкті
-- Варіант 8: Каталог фільмів
-- Версія: 2.0.0 (тег v2.0.0)
+**Тема:** Спадкування, інтерфейси й поліморфізм у Java-проєкті
+**Варіант:** 8 («Каталог фільмів»)
+**Версія:** 3.0.0 (`v3.0.0`)
 
-## 2. Стан до і після перебудови
-- До: рядкове представлення CSV та перевірки в циклі обробки.
-- Після: клас-сутність Movie (private final, без setter-ів), фабричний метод Movie.fromCsv(), допоміжний record YearRating(int year, double rating), Locale.ROOT у toString().
+## Основні зміни
+- Базовий тип: `public abstract sealed class Movie permits FeatureFilm, Documentary` (спільні поля та статична валідація без `CT_CONSTRUCTOR_THROW`).
+- Підтипи: `FeatureFilm` (`recommendationScore() = rating * 1.1`) та `Documentary` (`recommendationScore() = rating * 0.95 + 0.5`).
+- Enum: `MovieKind` (`FEATURE`, `DOCUMENTARY`).
+- Рівність: узгоджені `equals()` та `hashCode()`, перевірені через `HashSet`.
+- Поліморфізм: колекція `List<Movie>` обробляється через `recommendationScore()` без розгалужень за типом.
+- Завдання із зірочкою: `sealed`-ієрархія та вичерпний pattern matching `switch` у `formatCategoryNote()`.
 
-## 3. Перевірка та інфраструктура
-- JUnit 5 тести проходять (MovieTest та успадковані тести).
-- .\mvnw.cmd -B clean verify - BUILD SUCCESS, SpotBugs без дефектів.
-- GitHub Actions CI на ubuntu-latest, windows-latest, macos-latest з JAR-артефактом.
+## Порівняння показників Lab 2 і Lab 3
+- Коректних записів: 3 -> 3
+- Середній рейтинг: 8.03 -> 8.03
+- Найдовший фільм (хв): 122 -> 122
+- Найстаріший рік: 1965 -> 1965
 
-## 4. Порівняння поведінки Lab 01 і Lab 02
-- Кількість коректних записів: 3 / 3
-- Середній рейтинг: 8.03 / 8.03
-- Найдовший фільм (хв): 122 / 122
-- Найстаріший рік: 1965 / 1965
-
-## 5. Академічна доброчесність
-ШІ використовувався як допоміжний інструмент для проєктування класу Movie, record YearRating, тестів і документації; локальна перевірка та фінальні рішення виконані самостійно.
+## Перевірка
+- `.\mvnw.cmd clean verify`: Tests run: 6, Failures: 0, Errors: 0, SpotBugs 0 дефектів.
+- GitHub Actions CI: ubuntu-latest, windows-latest, macos-latest — Success.
+- Issues: #14–#17, PR: #18.
