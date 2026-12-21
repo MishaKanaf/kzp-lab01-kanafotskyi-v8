@@ -61,7 +61,7 @@ public final class MovieParser {
                     continue;
                 }
 
-                movies.add(new Movie(title, director, year, minutes, rating));
+                movies.add(new FeatureFilm(title, director, year, minutes, rating));
             } catch (NumberFormatException exception) {
                 errors.add("Рядок %d: помилковий формат числового поля".formatted(lineNumber));
             }
