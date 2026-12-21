@@ -1,7 +1,10 @@
-﻿target/
-.idea/
-*.iml
-.vscode/
-*.class
-.DS_Store
-Thumbs.db
+.venv/
+.venv-wheel/
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+reports/
