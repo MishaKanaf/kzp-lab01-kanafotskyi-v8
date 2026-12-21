@@ -1,24 +1,39 @@
-# Звіт до лабораторної роботи №3
+# Report - Lab 7
 
-**Тема:** Спадкування, інтерфейси й поліморфізм у Java-проєкті
-**Варіант:** 8 («Каталог фільмів»)
-**Версія:** 3.0.0 (`v3.0.0`)
+## 1. Topic, Number, and Variant
+- Course: Cross-platform Programming Tools
+- Topic: Object-oriented data processing in Python
+- Variant: 8 - Movie Catalog
+- OS: Windows, Python 3.12.10, Visual Studio Code
 
-## Основні зміни
-- Базовий тип: `public abstract sealed class Movie permits FeatureFilm, Documentary` (спільні поля та статична валідація без `CT_CONSTRUCTOR_THROW`).
-- Підтипи: `FeatureFilm` (`recommendationScore() = rating * 1.1`) та `Documentary` (`recommendationScore() = rating * 0.95 + 0.5`).
-- Enum: `MovieKind` (`FEATURE`, `DOCUMENTARY`).
-- Рівність: узгоджені `equals()` та `hashCode()`, перевірені через `HashSet`.
-- Поліморфізм: колекція `List<Movie>` обробляється через `recommendationScore()` без розгалужень за типом.
-- Завдання із зірочкою: `sealed`-ієрархія та вичерпний pattern matching `switch` у `formatCategoryNote()`.
+## 2. Before and After
+| Feature | Lab 6 | Lab 7 |
+|---|---|---|
+| Representation | `dict` | `Movie`, `FeatureFilm`, `Documentary` |
+| Validation | `loader.py` | `loader.py`, `@property` setter |
+| Recommendation score | external functions | `recommendation_score()` |
+| Shared contract | - | `MovieProtocol`, `DetailedMovieProtocol` |
+| Summary | dict | `@dataclass(frozen=True)` `MovieSummary` |
+| File handling | `open()` | `CsvSource` context manager |
+| Package version | `6.0.0` | `7.0.0` |
+| Tests | 17 | 25 |
 
-## Порівняння показників Lab 2 і Lab 3
-- Коректних записів: 3 -> 3
-- Середній рейтинг: 8.03 -> 8.03
-- Найдовший фільм (хв): 122 -> 122
-- Найстаріший рік: 1965 -> 1965
+## 3. Model, Dataclass, Subtypes, and Protocol
+Implemented base class `Movie` with properties `title`, `director`, `year`, `duration`, `rating`, setter validation, `__str__`, `__repr__`, `__eq__`, and `sort_key()`.
+Subtypes `FeatureFilm` and `Documentary` override `recommendation_score()`.
+Immutable `MovieSummary` is implemented with `@dataclass(frozen=True)`.
+Shared contract is defined via `MovieProtocol` and `@runtime_checkable DetailedMovieProtocol`.
 
-## Перевірка
-- `.\mvnw.cmd clean verify`: Tests run: 6, Failures: 0, Errors: 0, SpotBugs 0 дефектів.
-- GitHub Actions CI: ubuntu-latest, windows-latest, macos-latest — Success.
-- Issues: #14–#17, PR: #18.
+## 4. Testing and Checks
+- `ruff check .` - All checks passed
+- `ruff format --check .` - OK
+- `python -m pytest -v` - 25 passed
+  - `tests/test_models.py` - 4 tests
+  - `tests/test_protocol.py` - 2 tests
+  - `tests/test_resources.py` - 2 tests
+  - Existing Lab 6 tests - 17 tests
+
+## 5. GitHub Issues, Pull Request, Actions, and Tag
+- Working branch: `lab7` -> Pull Request into `python`
+- Git tag: `v7.0.0`
+- Cross-platform CI: GitHub Actions (Ubuntu, Windows, macOS)
