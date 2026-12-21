@@ -1,43 +1,38 @@
 # Каталог фільмів (kzp-lab01-kanafotskyi-v8)
 
-Навчальний Java-проєкт із курсу «Кросплатформні засоби програмування» (варіант №8 — «Каталог фільмів»).
+Навчальний проєкт із курсу «Кросплатформні засоби програмування» (варіант №8 — «Каталог фільмів»).
 
 ## Версія
 
-Поточна версія: **5.0.0** (тег v5.0.0).
+Поточна версія: **7.0.0** (тег `v7.0.0`).
 
-## Реалізація (Lab 5 — параметризоване сховище, винятки й CSV/JSON-експорт)
+## Реалізація (Lab 7 — об’єктно-орієнтована обробка даних у Python)
 
-Проєкт доповнено типобезпечним сховищем, власним checked exception та універсальним рефлексивним експортом/імпортом:
+Словникові записи з Lab 6 перетворено на об’єктно-орієнтовану модель із інкапсульованим станом, валідацією, поліморфізмом, протоколами та власним контекстним менеджером:
 
-- Repository<T> — параметризоване сховище без raw types (add, незмінний знімок all() через List.copyOf, пошук find(Predicate<? super T>));
-- DataStorageException — власний checked exception із підтримкою ланцюга причин (cause);
-- @CsvColumn — runtime-анотація (@Retention(RUNTIME), @Target(FIELD)) для опису назв стовпців;
-- MovieRecord — плоский персистентний запис варіанта №8 (title, director, year, durationMinutes, rating) із валідацією, Double.isFinite(), equals/hashCode та fromCsv/fromCsvFields;
-- Exporter<T>, CsvExporter<T>, JsonExporter<T> — спільний контракт та універсальні рефлексивні експортери у UTF-8;
-- ExportFieldCache — кешування рефлексивних полів у ConcurrentHashMap із підтримкою успадкованих @CsvColumn полів;
-- CsvParser — документний state-machine парсер із підтримкою ком, подвійних лапок, multiline-полів, LF та CRLF.
+- `Movie` — базовий клас із `@property` та setter-валідацією (`title`, `director`, `year`, `duration`, `rating`), а також спеціальними методами `__str__`, `__repr__`, `__eq__`, `sort_key()`;
+- `FeatureFilm`, `Documentary` — підтипи зі спільною операцією `recommendation_score()` (поліморфні формули оцінювання);
+- `MovieSummary` — незмінний `@dataclass(frozen=True)` для підсумкових показників (кількість, середня оцінка, розподіл за режисерами, топ-режисер);
+- `MovieProtocol`, `DetailedMovieProtocol` — структурні контракти (`@runtime_checkable`) для підтримки качиної типізації (duck typing);
+- `CsvSource` (`src/kzp_lab06/resources.py`) — власний контекстний менеджер для безпечного читання CSV-файлів із гарантованим закриттям ресурсу;
+- `loader.py`, `analysis.py`, `report.py`, `cli.py`, `errors.py`, `streaming.py` — модульна структура проєкту.
 
-## Формат CSV (варіант №8)
+## Попередні можливості
 
-Детермінований порядок колонок за Java-іменами полів (director, durationMinutes, rating, title, year):
+- **Lab 6** — читання та валідація CSV у Python, потокова обробка (`streaming.py`), формування звіту та CLI (`kzp-report`);
+- **Lab 5** — Java: `Repository<T>`, `DataStorageException`, `@CsvColumn`, `MovieRecord`, `Exporter<T>`, `CsvExporter<T>`, `JsonExporter<T>`, `ExportFieldCache`, `CsvParser` (гілка `java`, версія `5.0.0`);
+- **Lab 4** — Java Stream API (`ua.lpnu.kzp.MovieQueries`).
 
-    режисер,тривалість,оцінка,назва,рік
+## Збірка, тестування та запуск (Python)
 
-Ключ round-trip: **title + year**.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
 
-## Попередні можливості (Lab 4 — Java Stream API)
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build --wheel
 
-Збережено всі потокові запити в ua.lpnu.kzp.MovieQueries (filter, map, groupingBy, summarizingInt, top-5, Optional, дворівневий groupingBy).
-
-## Збірка, тестування та запуск
-
-    .\mvnw.cmd clean verify
-    java -jar target\lab01-5.0.0.jar --version
-
-## Результати локальної перевірки
-
-- JUnit 5 тести: **19** (MovieQueriesTest: 8, MovieTest: 6, StorageTest: 5), Failures: 0, Errors: 0, Skipped: 0;
-- SpotBugs 4.9.7.0: BugInstance size is 0, Error size is 0;
-- Benchmark кешу рефлексії (ExportFieldCache): без кешу 78548100 ns, з кешем 45452600 ns (прискорення **1.73x**);
-- Версія виконуваного JAR: 5.0.0+local.
+kzp-report data/input.csv reports/summary.txt
